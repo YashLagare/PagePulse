@@ -1,65 +1,86 @@
-import Image from "next/image";
+"use client";
+
+import { useState } from "react";
+import InputForm from "@/components/InputForm";
+import ScoreCard from "@/components/ScoreCard";
+import MismatchCard from "@/components/MismatchCard";
+import RecommendationCard from "@/components/RecommendationCard";
+import HeroRewriteCard from "@/components/HeroRewrite";
+import { AnalysisRequest, AnalysisResponse } from "@/types/analysis";
+import { Toaster, toast } from "react-hot-toast";
 
 export default function Home() {
+  const [status, setStatus] = useState<"Idle" | "Analyzing…" | "Success" | "Error">("Idle");
+  const [result, setResult] = useState<AnalysisResponse | null>(null);
+
+  const handleAnalyze = async (data: AnalysisRequest) => {
+    setStatus("Analyzing…");
+    setResult(null);
+
+    try {
+      const res = await fetch("/api/analyze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+
+      const json = await res.json();
+
+      if (!res.ok) {
+        throw new Error(json.error || "Analysis failed");
+      }
+
+      setResult(json);
+      setStatus("Success");
+      toast.success("Analysis complete!");
+    } catch (error) {
+      console.error(error);
+      setStatus("Error");
+      toast.error(error instanceof Error ? error.message : "An error occurred");
+    }
+  };
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="min-h-screen bg-gray-50 text-gray-900 py-12 px-4 sm:px-6 lg:px-8">
+      <Toaster position="top-right" />
+      <div className="max-w-4xl mx-auto space-y-8">
+        <div className="text-center">
+          <h1 className="text-4xl font-bold tracking-tight mb-2">PagePulse</h1>
+          <p className="text-gray-500">Ad → Landing Page Fit Analyzer</p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+        <div className="bg-white p-6 rounded-lg shadow-sm border">
+          <InputForm
+            onSubmit={handleAnalyze}
+            onClear={() => {
+              setStatus("Idle");
+              setResult(null);
+            }}
+            isLoading={status === "Analyzing…"}
+          />
         </div>
-      </main>
+
+        {status === "Analyzing…" && (
+          <div className="text-center py-12 text-gray-500 animate-pulse">
+            Analyzing...
+          </div>
+        )}
+
+        {status === "Error" && (
+          <div className="text-center py-12 text-red-500">
+            An error occurred during analysis. Please try again.
+          </div>
+        )}
+
+        {status === "Success" && result && (
+          <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+            <ScoreCard score={result.score} categoryScores={result.categoryScores} />
+            <MismatchCard mismatches={result.mismatches} />
+            <RecommendationCard recommendations={result.recommendations} />
+            <HeroRewriteCard rewrite={result.heroRewrite} />
+          </div>
+        )}
+      </div>
     </div>
   );
 }

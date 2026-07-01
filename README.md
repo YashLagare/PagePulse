@@ -1,36 +1,333 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# PagePulse: Ad → Landing Page Fit Analyzer
 
-## Getting Started
+## Overview
 
-First, run the development server:
+PagePulse is a lightweight AI-powered MVP designed to evaluate whether advertisement messaging aligns with landing page content.
+
+A common conversion problem happens when users click an advertisement expecting one message but encounter different messaging on the landing page. This mismatch can reduce engagement and conversion performance.
+
+PagePulse automates this evaluation by analyzing both sources and generating:
+
+* Match Score
+* Mismatch Report
+* Recommendations
+* Suggested Hero Rewrite
+
+The goal of this project was to build a clean end-to-end workflow while keeping the architecture simple, maintainable, and focused on solving the core problem.
+
+---
+
+## Tech Stack
+
+The stack was selected to optimize development speed, maintain clean architecture, and maintain strong runtime safety.
+
+### Frontend & Backend
+
+* Next.js (App Router)
+
+### Language
+
+* TypeScript
+
+### Styling
+
+* Tailwind CSS (minimal, clean UI)
+
+### AI Processing
+
+* OpenRouter
+* Google Gemini 2.5 Flash
+
+### Scraping
+
+* Cheerio
+
+### Validation
+
+* Zod
+
+### Notifications
+
+* React Hot Toast
+
+---
+
+## Architecture
+
+Application Flow:
+
+```text
+User Input
+↓
+Validation (Zod)
+↓
+POST /api/analyze
+↓
+Content Extraction (Cheerio)
+↓
+Prompt Construction
+↓
+OpenRouter + Gemini Flash
+↓
+JSON Validation
+↓
+UI Rendering
+```
+
+---
+
+## How the Workflow Operates
+
+When the user submits ad copy and a landing page URL, the following steps happen.
+
+### 1. Input Validation & Normalization
+
+Before making any external requests:
+
+* Frontend validates user input
+* Backend validates again using Zod
+* Ad copy must meet minimum requirements
+* URLs are normalized automatically (adds `https://` if missing)
+
+Why:
+
+* Reduces invalid requests
+* Improves user experience
+
+---
+
+### 2. Lightweight Content Extraction
+
+The Route Handler (`/api/analyze`) receives the request.
+
+Instead of using a browser automation tool, PagePulse uses Cheerio to extract useful content quickly.
+
+Extraction includes:
+
+* Page title
+* Headings (`h1–h3`)
+* Button text
+* Main visible content
+
+Content extraction priority:
+
+```text
+<main>
+↓
+<article>
+↓
+<section>
+↓
+<body>
+```
+
+Only the first **3000 characters** are analyzed.
+
+Why:
+
+* Faster execution
+* Lower token usage
+* Cleaner context for AI
+* Better UX
+
+Additional protection:
+
+* 10-second timeout
+* Graceful scraping errors
+
+---
+
+### 3. Prompt Engineering & AI Analysis
+
+The extracted content and advertisement text are combined into a structured prompt.
+
+The AI is instructed to behave as a CRO reviewer.
+
+Evaluation categories:
+
+```text
+Offer Match      → 40%
+Audience Match   → 25%
+CTA Alignment    → 20%
+Trust Signals    → 15%
+```
+
+The AI returns structured JSON:
+
+```json
+{
+  "score": 82,
+  "categoryScores": {
+    "offer": 85,
+    "audience": 78,
+    "cta": 72,
+    "trust": 90
+  },
+  "mismatches": [],
+  "recommendations": [],
+  "heroRewrite": {
+    "headline": "",
+    "subheadline": "",
+    "cta": ""
+  }
+}
+```
+
+Additional instruction:
+
+* Scores should remain realistic
+* Avoid inflated scoring
+
+---
+
+### 4. Safe Parsing & Runtime Validation
+
+AI output is not guaranteed to be perfectly structured.
+
+To improve reliability:
+
+```text
+Receive Response
+↓
+Strip Markdown
+↓
+Parse JSON
+↓
+Validate With Zod
+↓
+Return Safe Data
+```
+
+If validation fails:
+
+* Return controlled error
+* Prevent invalid UI rendering
+
+---
+
+### 5. UI Presentation
+
+Frontend renders:
+
+* Match Score
+* Category Breakdown
+* Mismatch Report
+* Recommendations
+* Suggested Hero Rewrite
+
+UI principles:
+
+* Minimal styling
+* No unnecessary animations
+* Focus on usability
+* Convenient "Clear" action to quickly reset inputs and results
+
+Highlight feature:
+
+**Suggested Hero Rewrite**
+
+Provides immediate improvements for landing page messaging.
+
+---
+
+## Architectural Tradeoffs (Intentional MVP Decisions)
+
+To keep the project focused:
+
+### No Authentication
+
+Out of scope for MVP.
+
+### No Database
+
+Results are generated dynamically.
+
+### No Rate Limiting
+
+Skipped due to controlled usage.
+
+### No Caching
+
+Avoided premature optimization.
+
+### Cheerio Instead of Puppeteer
+
+Accepted limited dynamic-page support for faster execution.
+
+---
+
+## Error Handling
+
+Handled scenarios:
+
+```text
+Invalid URL
+Empty Input
+Scraping Timeout
+Page Fetch Failure
+Invalid AI JSON
+External API Errors
+```
+
+Errors are shown through user-friendly UI feedback.
+
+---
+
+## Future Improvements
+
+If expanded beyond MVP:
+
+```text
+- Result caching
+- Authentication
+- Analysis history
+- Dynamic page rendering
+- Multi-page analysis
+- Exportable reports
+```
+
+---
+
+## Setup Instructions
+
+### 1. Install Dependencies
+
+```bash
+npm install
+```
+
+---
+
+### 2. Create Environment File
+
+Create:
+
+```text
+.env.local
+```
+
+Add:
+
+```env
+OPENROUTER_API_KEY=your_actual_api_key_here
+```
+
+---
+
+### 3. Run Development Server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```text
+http://localhost:3000
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+---
 
-## Learn More
+## Final Summary
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+PagePulse is a lightweight AI-powered tool that evaluates whether advertisement messaging aligns with landing page content and provides actionable conversion improvement suggestions through structured analysis.
