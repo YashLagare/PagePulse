@@ -10,10 +10,12 @@ export const analyzeRequestSchema = z.object({
 export const analyzeResponseSchema = z.object({
   score: z.number().min(0).max(100),
   categoryScores: z.object({
+    persona: z.number().min(0).max(100),
     offer: z.number().min(0).max(100),
-    audience: z.number().min(0).max(100),
-    cta: z.number().min(0).max(100),
-    trust: z.number().min(0).max(100),
+    productFraming: z.number().min(0).max(100),
+    proof: z.number().min(0).max(100),
+    objections: z.number().min(0).max(100),
+    continuity: z.number().min(0).max(100),
   }),
   mismatches: z.array(z.string()),
   recommendations: z.array(z.string()),

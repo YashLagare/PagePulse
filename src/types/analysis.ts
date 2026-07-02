@@ -1,8 +1,10 @@
 export interface CategoryScores {
+  persona: number;
   offer: number;
-  audience: number;
-  cta: number;
-  trust: number;
+  productFraming: number;
+  proof: number;
+  objections: number;
+  continuity: number;
 }
 
 export interface HeroRewrite {

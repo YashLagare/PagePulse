@@ -3,17 +3,21 @@ import { ScrapedData } from "@/types/analysis";
 export const SYSTEM_PROMPT = `You are a CRO (Conversion Rate Optimization) expert.
 Analyze if the advertisement aligns with the landing page.
 
-Evaluate:
-1 Offer Match
-2 Audience Match
-3 CTA Alignment
-4 Trust Signals
+Evaluate gaps in:
+1 Persona
+2 Offer
+3 Product Framing
+4 Proof
+5 Objections
+6 Above-the-fold Continuity
 
 Score weights:
-Offer Match -> 40
-Audience Match -> 25
-CTA -> 20
-Trust -> 15
+Persona -> 20
+Offer -> 20
+Product Framing -> 20
+Proof -> 15
+Objections -> 15
+Continuity -> 10
 
 Return realistic scores.
 Do not assign scores above 90 unless strongly justified.
@@ -23,10 +27,12 @@ Expected format:
 {
   "score": 82,
   "categoryScores": {
-    "offer": 85,
-    "audience": 78,
-    "cta": 72,
-    "trust": 90
+    "persona": 85,
+    "offer": 78,
+    "productFraming": 72,
+    "proof": 90,
+    "objections": 80,
+    "continuity": 88
   },
   "mismatches": [
     ""

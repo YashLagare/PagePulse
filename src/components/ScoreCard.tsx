@@ -28,11 +28,13 @@ export default function ScoreCard({ score, categoryScores }: ScoreCardProps) {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-4">
-        <ScoreItem label="Offer Match" score={categoryScores.offer} />
-        <ScoreItem label="Audience Match" score={categoryScores.audience} />
-        <ScoreItem label="CTA Alignment" score={categoryScores.cta} />
-        <ScoreItem label="Trust Signals" score={categoryScores.trust} />
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+        <ScoreItem label="Persona" score={categoryScores.persona} />
+        <ScoreItem label="Offer" score={categoryScores.offer} />
+        <ScoreItem label="Product Framing" score={categoryScores.productFraming} />
+        <ScoreItem label="Proof" score={categoryScores.proof} />
+        <ScoreItem label="Objections" score={categoryScores.objections} />
+        <ScoreItem label="Continuity" score={categoryScores.continuity} />
       </div>
     </div>
   );

@@ -146,10 +146,12 @@ The AI is instructed to behave as a CRO reviewer.
 Evaluation categories:
 
 ```text
-Offer Match      → 40%
-Audience Match   → 25%
-CTA Alignment    → 20%
-Trust Signals    → 15%
+Persona          → 20%
+Offer            → 20%
+Product Framing  → 20%
+Proof            → 15%
+Objections       → 15%
+Continuity       → 10%
 ```
 
 The AI returns structured JSON:
@@ -158,10 +160,12 @@ The AI returns structured JSON:
 {
   "score": 82,
   "categoryScores": {
-    "offer": 85,
-    "audience": 78,
-    "cta": 72,
-    "trust": 90
+    "persona": 85,
+    "offer": 78,
+    "productFraming": 72,
+    "proof": 90,
+    "objections": 80,
+    "continuity": 88
   },
   "mismatches": [],
   "recommendations": [],
