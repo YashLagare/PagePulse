@@ -1,4 +1,6 @@
 # PagePulse: Ad → Landing Page Fit Analyzer
+<img width="1917" height="911" alt="image" src="https://github.com/user-attachments/assets/0dfaac8a-a570-4792-ae5d-f81a49e9aa1c" />
+
 
 ## Overview
 
