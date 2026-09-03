@@ -333,7 +333,7 @@ http://localhost:3000
 ```
 
 ---
-
+Written By Yash 
 ## Final Summary
 
 PagePulse is a lightweight AI-powered tool that evaluates whether advertisement messaging aligns with landing page content and provides actionable conversion improvement suggestions through structured analysis.
